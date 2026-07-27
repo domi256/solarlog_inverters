@@ -32,7 +32,7 @@ Full setup — Docker and non-Docker — is in **[docs/INSTALL.md](docs/INSTALL.
 ## Endpoints
 
 | Route                   | Purpose                                            |
-|-------------------------|----------------------------------------------------|
+| ----------------------- | -------------------------------------------------- |
 | `GET /`                 | Responsive dashboard (all inverters, auto-refresh) |
 | `GET /api/v1/inverters` | Current output + status per inverter (JSON)        |
 | `GET /api/v1/devices`   | Every configured device, including meters (JSON)   |
@@ -48,8 +48,15 @@ Example `GET /api/v1/inverters`:
   "total_power_w": 22231,
   "inverter_count": 6,
   "inverters": [
-    {"index": 1, "name": "WR1 BT1", "type": "SMA ethernet",
-     "category": "inverter", "power_w": 5013, "is_active": true, "status": "MPP"}
+    {
+      "index": 1,
+      "name": "WR1 BT1",
+      "type": "SMA ethernet",
+      "category": "inverter",
+      "power_w": 5013,
+      "is_active": true,
+      "status": "MPP"
+    }
   ]
 }
 ```
@@ -86,4 +93,3 @@ mapping) and the parameter groups used (`782` = power, `608` = status,
 `141` = device master data, `801:170:101` = plant total) are documented in the
 docstring of [`app/solarlog/client.py`](app/solarlog/client.py). Sessions expire
 on inactivity; the client re-authenticates transparently.
-# solarlog_inverters
