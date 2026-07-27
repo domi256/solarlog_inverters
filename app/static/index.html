@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Solar-Log · Live inverters</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">Solar-Log</span>
+        <span class="brand__host" id="host">—</span>
+      </div>
+      <div class="live" id="liveBadge" data-state="loading">
+        <span class="live__dot" aria-hidden="true"></span>
+        <span class="live__label" id="liveLabel">Connecting…</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="hero__eyebrow">Total output</p>
+      <div class="hero__figure">
+        <span class="hero__value" id="totalValue">0.00</span>
+        <span class="hero__unit">kW</span>
+      </div>
+      <p class="hero__meta" id="fleetMeta">No inverters yet</p>
+    </section>
+
+    <main>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="notice" id="notice" hidden></div>
+    </main>
+
+    <footer class="foot">
+      <span id="updated">—</span>
+      <span class="foot__sep" aria-hidden="true">·</span>
+      <span>refreshes every 5s</span>
+    </footer>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
