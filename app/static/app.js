@@ -136,5 +136,83 @@ function escapeHtml(s) {
   return d.innerHTML;
 }
 
+/* ---- Settings modal (active-hours window) ---- */
+const SETTINGS_ENDPOINT = "/api/v1/settings";
+const modal = el("settingsModal");
+const ahEnabled = el("ahEnabled");
+const ahStart = el("ahStart");
+const ahEnd = el("ahEnd");
+const ahTimes = el("ahTimes");
+const modalStatus = el("modalStatus");
+
+function syncTimesVisibility() {
+  ahTimes.hidden = !ahEnabled.checked;
+}
+
+async function loadSettings() {
+  try {
+    const res = await fetch(SETTINGS_ENDPOINT, { cache: "no-store" });
+    if (!res.ok) return;
+    const { active_hours: ah } = await res.json();
+    ahEnabled.checked = !!ah.enabled;
+    if (ah.start) ahStart.value = ah.start;
+    if (ah.end) ahEnd.value = ah.end;
+    syncTimesVisibility();
+  } catch {
+    /* leave defaults */
+  }
+}
+
+function openModal() {
+  modalStatus.hidden = true;
+  syncTimesVisibility();
+  modal.hidden = false;
+}
+function closeModal() {
+  modal.hidden = true;
+}
+
+function setModalStatus(kind, text) {
+  modalStatus.dataset.kind = kind;
+  modalStatus.textContent = text;
+  modalStatus.hidden = false;
+}
+
+async function saveSettings() {
+  const btn = el("saveSettings");
+  btn.disabled = true;
+  try {
+    const res = await fetch(SETTINGS_ENDPOINT, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        enabled: ahEnabled.checked,
+        start: ahStart.value,
+        end: ahEnd.value,
+      }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.detail || `Save failed (${res.status})`);
+    }
+    setModalStatus("ok", "Saved.");
+    tick(); // reflect the change immediately
+    setTimeout(closeModal, 600);
+  } catch (err) {
+    setModalStatus("error", err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+el("settingsBtn").addEventListener("click", openModal);
+el("saveSettings").addEventListener("click", saveSettings);
+ahEnabled.addEventListener("change", syncTimesVisibility);
+modal.querySelectorAll("[data-close]").forEach((n) => n.addEventListener("click", closeModal));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !modal.hidden) closeModal();
+});
+
+loadSettings();
 tick();
 setInterval(tick, REFRESH_MS);

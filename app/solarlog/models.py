@@ -15,8 +15,19 @@ class Device:
     type: str
     category: str  # "inverter" | "meter" | "other"
     power_w: int | None
-    is_active: bool  # True when power_w > 0
+    is_online: bool  # reachable per the logger (status is not OFFLINE)
+    is_active: bool  # producing now (power_w > 0), or forced on during active hours
     status: str | None
+
+
+def apply_active_window(devices: list[Device], force_active: bool) -> list[Device]:
+    """During the configured active-hours window, report every inverter as active
+    even at 0 W (mutates and returns the list)."""
+    if force_active:
+        for d in devices:
+            if d.category == "inverter":
+                d.is_active = True
+    return devices
 
 
 def inverter_snapshot(host: str, devices: list[Device]) -> dict:

@@ -10,6 +10,9 @@ services:
     # Host-Port == Container-Port == SERVER_PORT aus der .env.
     ports:
       - "${SERVER_PORT:-8000}:${SERVER_PORT:-8000}"
+    # Persistiert die zur Laufzeit änderbaren Settings (z. B. Active-Hours).
+    volumes:
+      - solarlog-data:/app/data
     # Liveness-Probe gegen /health (prüft nur, ob die App läuft – nicht den
     # Solar-Log; Readiness gibt es separat unter /health/solarlog).
     healthcheck:
@@ -19,3 +22,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  solarlog-data:

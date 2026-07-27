@@ -194,6 +194,7 @@ class SolarLog:
                     else "other"
                 )
                 st = status.get(str(idx))
+                status_str = st if isinstance(st, str) and not self._denied(st) else None
                 power_w = self._to_int(power.get(str(idx)))
                 result.append(
                     Device(
@@ -202,8 +203,9 @@ class SolarLog:
                         type=meta[idx]["type"],
                         category=category,
                         power_w=power_w,
+                        is_online=bool(status_str) and status_str.upper() != "OFFLINE",
                         is_active=bool(power_w and power_w > 0),
-                        status=st if isinstance(st, str) and not self._denied(st) else None,
+                        status=status_str,
                     )
                 )
             return result

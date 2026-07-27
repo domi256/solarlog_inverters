@@ -31,13 +31,14 @@ Full setup — Docker and non-Docker — is in **[docs/INSTALL.md](docs/INSTALL.
 
 ## Endpoints
 
-| Route                   | Purpose                                            |
-| ----------------------- | -------------------------------------------------- |
-| `GET /`                 | Responsive dashboard (all inverters, auto-refresh) |
-| `GET /api/v1/inverters` | Current output + status per inverter (JSON)        |
-| `GET /api/v1/devices`   | Every configured device, including meters (JSON)   |
-| `GET /health`           | Liveness (app is up)                               |
-| `GET /health/solarlog`  | Readiness (Solar-Log reachable)                    |
+| Route                        | Purpose                                            |
+| ---------------------------- | -------------------------------------------------- |
+| `GET /`                      | Responsive dashboard (all inverters, auto-refresh) |
+| `GET /api/v1/inverters`      | Current output + status per inverter (JSON)        |
+| `GET /api/v1/devices`        | Every configured device, including meters (JSON)   |
+| `GET` / `PUT /api/v1/settings` | Read / update the active-hours window            |
+| `GET /health`                | Liveness (app is up)                               |
+| `GET /health/solarlog`       | Readiness (Solar-Log reachable)                    |
 
 Example `GET /api/v1/inverters`:
 
@@ -54,6 +55,7 @@ Example `GET /api/v1/inverters`:
       "type": "SMA ethernet",
       "category": "inverter",
       "power_w": 5013,
+      "is_online": true,
       "is_active": true,
       "status": "MPP"
     }
@@ -61,7 +63,11 @@ Example `GET /api/v1/inverters`:
 }
 ```
 
-`is_active` is `true` when `power_w > 0`, otherwise `false`.
+- **`is_online`** — `true` unless the logger reports the inverter as `OFFLINE`.
+- **`is_active`** — `true` when `power_w > 0`. Inverters stay online at night but
+  produce 0 W; to have them still report `is_active: true` during those hours,
+  enable an **active-hours window** in the dashboard's settings (⚙) or via
+  `PUT /api/v1/settings`. Set the container's `TZ` so the window matches local time.
 
 ## Configuration
 
@@ -75,6 +81,7 @@ All settings come from environment variables (or a `.env` file). See
 app/
   main.py            FastAPI app factory, static mount, error handlers
   config.py          Settings loaded from the environment / .env
+  runtime_settings.py  File-backed active-hours window (settings modal)
   dependencies.py    Shared Solar-Log client
   api/v1.py          Versioned JSON API (/api/v1/*)
   web/routes.py      Dashboard page (/) and health checks

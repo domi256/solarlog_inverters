@@ -31,6 +31,7 @@ SOLARLOG_PASSWORD='change-me'          # password of the Solar-Log account
 SOLARLOG_HOST=your-solar-log.local     # IP address or hostname of the logger
 SOLARLOG_ACCOUNT=admin                 # admin = "Installateur" in the web UI
 SERVER_PORT=8000                       # port the server listens on
+TZ=Europe/Berlin                       # timezone for the active-hours window
 ```
 
 > ⚠️ `.env` holds your credentials and is git-ignored — never commit it.
